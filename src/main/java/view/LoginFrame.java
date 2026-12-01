@@ -17,6 +17,7 @@ public class LoginFrame extends JFrame {
     // UI Components
     private JTextField txtUsername;
     private JPasswordField pwdPassword;
+    private JToggleButton btnShowPassword;
     private JButton btnLogin;
     private JButton btnKeluar;
     private JLabel lblTitle;
@@ -25,8 +26,8 @@ public class LoginFrame extends JFrame {
     private JLabel lblPassword;
 
     // Custom Color Palette
-    private static final Color COLOR_NAVY = new Color(26, 36, 66);        // #1A2442 (Navy Utama)
-    private static final Color COLOR_SOFT_BLUE = new Color(224, 235, 248); // #E0EBF8 (Biru Soft Background)
+    private static final Color COLOR_NAVY = new Color(26, 36, 66);           // #1A2442 (Navy Utama)
+    private static final Color COLOR_SOFT_BLUE = new Color(224, 235, 248);   // #E0EBF8 (Biru Soft Background)
     private static final Color COLOR_LIGHT_YELLOW = new Color(254, 243, 199); // #FEF3C7 (Kuning Muda)
     private static final Color COLOR_WHITE = Color.WHITE;
     private static final Color COLOR_GRAY_BORDER = new Color(203, 213, 225);
@@ -107,22 +108,51 @@ public class LoginFrame extends JFrame {
         gbc.gridx = 0; gbc.gridy = 1;
         formPanel.add(txtUsername, gbc);
 
-        // Password Label & Input
+        // Password Label & Input + Tombol Mata (Lihat / Tutup)
         lblPassword = new JLabel("Password");
         lblPassword.setFont(fontLabel);
         lblPassword.setForeground(COLOR_NAVY);
         gbc.gridx = 0; gbc.gridy = 2;
         formPanel.add(lblPassword, gbc);
 
+        JPanel passwordWrapper = new JPanel(new BorderLayout(0, 0));
+        passwordWrapper.setBackground(COLOR_LIGHT_YELLOW);
+        passwordWrapper.setBorder(BorderFactory.createLineBorder(COLOR_GRAY_BORDER, 1, true));
+
         pwdPassword = new JPasswordField();
         pwdPassword.setFont(fontInput);
         pwdPassword.setBackground(COLOR_LIGHT_YELLOW);
-        pwdPassword.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(COLOR_GRAY_BORDER, 1, true),
-                BorderFactory.createEmptyBorder(8, 10, 8, 10)
+        pwdPassword.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 6));
+
+        char defaultEchoChar = pwdPassword.getEchoChar();
+
+        btnShowPassword = new JToggleButton("Lihat");
+        btnShowPassword.setFont(new Font("Poppins", Font.BOLD, 11));
+        btnShowPassword.setBackground(COLOR_LIGHT_YELLOW);
+        btnShowPassword.setForeground(COLOR_NAVY);
+        btnShowPassword.setFocusPainted(false);
+        btnShowPassword.setContentAreaFilled(false);
+        btnShowPassword.setOpaque(true);
+        btnShowPassword.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnShowPassword.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 1, 0, 0, COLOR_GRAY_BORDER),
+                BorderFactory.createEmptyBorder(0, 10, 0, 10)
         ));
+        btnShowPassword.addActionListener(e -> {
+            if (btnShowPassword.isSelected()) {
+                pwdPassword.setEchoChar((char) 0);
+                btnShowPassword.setText("Tutup");
+            } else {
+                pwdPassword.setEchoChar(defaultEchoChar);
+                btnShowPassword.setText("Lihat");
+            }
+        });
+
+        passwordWrapper.add(pwdPassword, BorderLayout.CENTER);
+        passwordWrapper.add(btnShowPassword, BorderLayout.EAST);
+
         gbc.gridx = 0; gbc.gridy = 3;
-        formPanel.add(pwdPassword, gbc);
+        formPanel.add(passwordWrapper, gbc);
 
         // Button Panel
         JPanel buttonPanel = new JPanel();

@@ -6,6 +6,7 @@ import java.net.URL;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import model.User;
+import report.ReportService;
 import util.UserSession;
 import util.WindowManager;
 
@@ -16,12 +17,14 @@ public class DashboardFrame extends JFrame {
     private JLabel lblRole;
     private JLabel lblTitle;
     private JLabel lblSubTitle;
+    private JButton btnProfilSaya;
 
     // Menu Components
     private JMenuBar menuBar;
     private JMenu menuMaster;
     private JMenu menuTransaksi;
     private JMenu menuLaporan;
+    private JMenu menuAkun;
     private JMenu menuKeluar;
 
     private JMenuItem miPeserta;
@@ -35,6 +38,7 @@ public class DashboardFrame extends JFrame {
     private JMenuItem miLaporanPeserta;
     private JMenuItem miLaporanPendaftaran;
 
+    private JMenuItem miProfilSaya;
     private JMenuItem miLogout;
     private JMenuItem miTutup;
 
@@ -123,6 +127,12 @@ public class DashboardFrame extends JFrame {
         menuLaporan.add(miLaporanPeserta);
         menuLaporan.add(miLaporanPendaftaran);
 
+        // Menu Akun (Profil Saya)
+        menuAkun = new JMenu("Akun");
+        miProfilSaya = new JMenuItem("Profil Saya");
+        miProfilSaya.addActionListener(this::miProfilSayaActionPerformed);
+        menuAkun.add(miProfilSaya);
+
         // Menu Keluar
         menuKeluar = new JMenu("Keluar");
         miLogout = new JMenuItem("Logout");
@@ -138,6 +148,7 @@ public class DashboardFrame extends JFrame {
         menuBar.add(menuMaster);
         menuBar.add(menuTransaksi);
         menuBar.add(menuLaporan);
+        menuBar.add(menuAkun);
         menuBar.add(menuKeluar);
         setJMenuBar(menuBar);
 
@@ -166,11 +177,11 @@ public class DashboardFrame extends JFrame {
         titleBox.add(lblTitle);
         titleBox.add(lblSubTitle);
 
-        // User Badge
+        // User Badge + Tombol Profil Saya
         JPanel userBadgePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         userBadgePanel.setOpaque(false);
 
-        JPanel badge = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 8));
+        JPanel badge = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
         badge.setBackground(COLOR_LIGHT_YELLOW);
         badge.setBorder(BorderFactory.createLineBorder(COLOR_NAVY, 1, true));
 
@@ -195,7 +206,17 @@ public class DashboardFrame extends JFrame {
         badge.add(lblRolePrefix);
         badge.add(lblRole);
 
+        btnProfilSaya = new JButton("Profil Saya");
+        btnProfilSaya.setFont(fontLabelBold);
+        btnProfilSaya.setBackground(COLOR_NAVY);
+        btnProfilSaya.setForeground(COLOR_WHITE);
+        btnProfilSaya.setFocusPainted(false);
+        btnProfilSaya.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnProfilSaya.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        btnProfilSaya.addActionListener(this::miProfilSayaActionPerformed);
+
         userBadgePanel.add(badge);
+        userBadgePanel.add(btnProfilSaya);
 
         headerInfoPanel.add(titleBox, BorderLayout.WEST);
         headerInfoPanel.add(userBadgePanel, BorderLayout.EAST);
@@ -216,7 +237,7 @@ public class DashboardFrame extends JFrame {
         lblWelcome.setFont(new Font("Poppins", Font.BOLD, 20));
         lblWelcome.setForeground(COLOR_NAVY);
 
-        JLabel lblDesc = new JLabel("Silakan pilih menu di bagian atas untuk mengelola data master, transaksi, atau laporan.", SwingConstants.CENTER);
+        JLabel lblDesc = new JLabel("Silakan pilih menu di bagian atas untuk mengelola data master, transaksi, laporan, atau profil akun Anda.", SwingConstants.CENTER);
         lblDesc.setFont(new Font("Poppins", Font.PLAIN, 13));
         lblDesc.setForeground(COLOR_TEXT_MUTED);
 
@@ -276,6 +297,7 @@ public class DashboardFrame extends JFrame {
         miPeserta.setEnabled(true);
         menuTransaksi.setEnabled(true);
         menuLaporan.setEnabled(true);
+        menuAkun.setEnabled(true);
     }
 
     // --- EVENT HANDLERS ---
@@ -296,19 +318,23 @@ public class DashboardFrame extends JFrame {
     }
 
     private void miPendaftaranActionPerformed(ActionEvent evt) {
-        JOptionPane.showMessageDialog(this, "Modul Pendaftaran sedang dikembangkan pada tahap project berikutnya.");
+        WindowManager.open(PendaftaranFrame.class, PendaftaranFrame::new);
     }
 
     private void miPembayaranActionPerformed(ActionEvent evt) {
-        JOptionPane.showMessageDialog(this, "Modul Pembayaran sedang dikembangkan pada tahap project berikutnya.");
+        WindowManager.open(PembayaranFrame.class, PembayaranFrame::new);
     }
 
     private void miLaporanPesertaActionPerformed(ActionEvent evt) {
-        JOptionPane.showMessageDialog(this, "Modul laporan diaktifkan pada Pertemuan 12 dengan Jaspersoft Studio.");
+        ReportService.tampilkanLaporanPeserta();
     }
 
     private void miLaporanPendaftaranActionPerformed(ActionEvent evt) {
-        JOptionPane.showMessageDialog(this, "Modul laporan diaktifkan pada Pertemuan 12 dengan Jaspersoft Studio.");
+        WindowManager.open(PendaftaranFrame.class, PendaftaranFrame::new);
+    }
+
+    private void miProfilSayaActionPerformed(ActionEvent evt) {
+        WindowManager.open(ProfilSayaFrame.class, ProfilSayaFrame::new);
     }
 
     private void miLogoutActionPerformed(ActionEvent evt) {

@@ -1,34 +1,34 @@
 package util;
 
 import config.Database;
+import dao.UserDAO;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.Arrays;
 
 public final class UserSeeder {
+
     private UserSeeder() {}
 
-    public static void main(String[] args) {
+    public static void seedDefaultUsers() {
         try {
-            seed("admin", "Admin@123".toCharArray(), "ADMIN");
-            seed("operator", "Operator@123".toCharArray(), "OPERATOR");
-            System.out.println("User demo siap. Jalankan aplikasi lalu login.");
-        } catch (SQLException ex) {
-            System.err.println("Gagal membuat user demo: " + ex.getMessage());
+            UserDAO dao = new UserDAO();
+            dao.updatePassword("admin", PasswordUtil.hash("admin@123"));
+            dao.updatePassword("operator", PasswordUtil.hash("operator@123"));
+
+            // Pastikan status akun keduanya AKTIF
+            String sql = "UPDATE users SET status_akun = 'AKTIF' WHERE username IN ('admin', 'operator')";
+            try (Connection conn = Database.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.executeUpdate();
+            }
+
+            System.out.println("Berhasil! Sandi admin = admin@123 dan operator = operator@123");
+        } catch (Exception e) {
+            System.err.println("Gagal menjalankan UserSeeder: " + e.getMessage());
         }
     }
 
-    private static void seed(String username, char[] password, String role) throws SQLException {
-        String sql = "INSERT IGNORE INTO users (username, password_hash, role, aktif) VALUES (?, ?, ?, 1)";
-        try (Connection conn = Database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, username);
-            ps.setString(2, PasswordUtil.hash(password));
-            ps.setString(3, role);
-            ps.executeUpdate();
-        } finally {
-            Arrays.fill(password, '\0');
-        }
+    public static void main(String[] args) {
+        seedDefaultUsers();
     }
 }
