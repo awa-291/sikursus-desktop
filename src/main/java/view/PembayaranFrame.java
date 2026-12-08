@@ -13,6 +13,7 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -38,6 +39,7 @@ import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 
 public class PembayaranFrame extends JFrame {
 
@@ -239,9 +241,23 @@ public class PembayaranFrame extends JFrame {
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
+
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                switch (columnIndex) {
+                    case 0: return Integer.class;
+                    case 1: return Date.class;
+                    case 5: return BigDecimal.class;
+                    default: return String.class;
+                }
+            }
         };
         tblPembayaran.setModel(tableModel);
         tblPembayaran.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(tableModel);
+        tblPembayaran.setRowSorter(sorter);
+
         tblPembayaran.getTableHeader().setBackground(warnaHeaderBar);
         tblPembayaran.getTableHeader().setForeground(warnaTeksDongker);
         tblPembayaran.getTableHeader().setFont(fontTombol);
@@ -326,7 +342,8 @@ public class PembayaranFrame extends JFrame {
             return;
         }
 
-        Object val = tblPembayaran.getValueAt(row, 0);
+        int modelRow = tblPembayaran.convertRowIndexToModel(row);
+        Object val = tableModel.getValueAt(modelRow, 0);
         if (val == null) return;
         int idPembayaran = Integer.parseInt(val.toString());
 
@@ -395,7 +412,8 @@ public class PembayaranFrame extends JFrame {
             return;
         }
 
-        Object val = tblPembayaran.getValueAt(row, 0);
+        int modelRow = tblPembayaran.convertRowIndexToModel(row);
+        Object val = tableModel.getValueAt(modelRow, 0);
         if (val == null) return;
         int idPembayaran = Integer.parseInt(val.toString());
         ReportService.cetakKuitansi(idPembayaran);
