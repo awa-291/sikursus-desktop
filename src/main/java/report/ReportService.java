@@ -7,8 +7,10 @@ import java.sql.Date;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JOptionPane;
+import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.view.JasperViewer;
 
 public final class ReportService {
@@ -75,6 +77,38 @@ public final class ReportService {
         } catch (Exception ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(null, "Gagal mencetak laporan pembayaran: " + ex.getMessage());
+        }
+    }
+
+    public static void cetakKuitansi(int idPembayaran) {
+        try (Connection conn = Database.getConnection()) {
+            Map<String, Object> params = new HashMap<>();
+            params.put("P_ID_PEMBAYARAN", idPembayaran);
+
+            JasperPrint print;
+            try (InputStream jasperStream = ReportService.class.getResourceAsStream("/report/kuitansi_pembayaran.jasper")) {
+                if (jasperStream != null) {
+                    print = JasperFillManager.fillReport(jasperStream, params, conn);
+                } else {
+                    try (InputStream jrxmlStream = ReportService.class.getResourceAsStream("/report/kuitansi_pembayaran.jrxml")) {
+                        if (jrxmlStream == null) {
+                            throw new IllegalStateException("File kuitansi_pembayaran.jasper maupun kuitansi_pembayaran.jrxml tidak ditemukan.");
+                        }
+                        JasperReport jasperReport = JasperCompileManager.compileReport(jrxmlStream);
+                        print = JasperFillManager.fillReport(jasperReport, params, conn);
+                    }
+                }
+            }
+
+            if (print.getPages().isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Data kuitansi pembayaran tidak ditemukan.");
+                return;
+            }
+
+            JasperViewer.viewReport(print, false);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Gagal mencetak kuitansi pembayaran: " + ex.getMessage());
         }
     }
 }

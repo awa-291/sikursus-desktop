@@ -31,6 +31,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
@@ -48,6 +49,8 @@ public class PembayaranFrame extends JFrame {
     private final Color warnaTeksDongker = new Color(10, 25, 47);
 
     private final Color btnSimpanColor = new Color(25, 118, 210);
+    private final Color btnHapusColor  = new Color(211, 47, 47);
+    private final Color btnResetColor  = new Color(120, 144, 156);
     private final Color btnCetakColor  = new Color(0, 137, 123);
 
     private final Font fontJudul  = new Font("Poppins", Font.BOLD, 18);
@@ -56,7 +59,7 @@ public class PembayaranFrame extends JFrame {
 
     private JComboBox<String> cmbPendaftaran, cmbMetode, cmbStatus;
     private JTextField txtTanggalBayar, txtNominal, txtTglAwal, txtTglAkhir;
-    private JButton btnSimpan, btnCetakPeriode;
+    private JButton btnSimpan, btnHapus, btnReset, btnCetakPeriode, btnCetakSemua, btnCetakKuitansi;
     private JTable tblPembayaran;
     private DefaultTableModel tableModel;
 
@@ -66,8 +69,8 @@ public class PembayaranFrame extends JFrame {
         loadComboPendaftaran();
         loadTable();
 
-        setSize(860, 680);
-        setMinimumSize(new Dimension(780, 620));
+        setSize(860, 720);
+        setMinimumSize(new Dimension(780, 640));
         setLocationRelativeTo(null);
     }
 
@@ -113,12 +116,22 @@ public class PembayaranFrame extends JFrame {
         addGridRow(panelForm, 3, new JLabel("Metode Bayar"), cmbMetode);
         addGridRow(panelForm, 4, new JLabel("Status"), cmbStatus);
 
-        btnSimpan = createStyledButton("Simpan Pembayaran", btnSimpanColor, 175);
+        JPanel panelBtnForm = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        panelBtnForm.setBackground(warnaBgForm);
+
+        btnSimpan = createStyledButton("Simpan", btnSimpanColor, 110);
+        btnHapus  = createStyledButton("Hapus", btnHapusColor, 110);
+        btnReset  = createStyledButton("Reset", btnResetColor, 110);
+
+        panelBtnForm.add(btnSimpan);
+        panelBtnForm.add(btnHapus);
+        panelBtnForm.add(btnReset);
+
         GridBagConstraints cBtn = new GridBagConstraints();
         cBtn.gridx = 1; cBtn.gridy = 5;
         cBtn.anchor = GridBagConstraints.WEST;
-        cBtn.insets = new Insets(8, 0, 5, 10);
-        panelForm.add(btnSimpan, cBtn);
+        cBtn.insets = new Insets(6, 0, 5, 10);
+        panelForm.add(panelBtnForm, cBtn);
 
         // 2. Panel Filter & Cetak Laporan Berdasarkan Rentang Tanggal
         JPanel panelFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
@@ -148,7 +161,7 @@ public class PembayaranFrame extends JFrame {
         panelFilter.add(btnCetakPeriode);
 
         // 3. Tabel Pembayaran
-        JPanel panelTabel = new JPanel(new BorderLayout());
+        JPanel panelTabel = new JPanel(new BorderLayout(5, 5));
         panelTabel.setBackground(warnaPanelTabel);
         panelTabel.setBorder(BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(warnaBorder, 1),
@@ -162,6 +175,14 @@ public class PembayaranFrame extends JFrame {
         scroll.setPreferredSize(new Dimension(780, 200));
         panelTabel.add(scroll, BorderLayout.CENTER);
 
+        JPanel panelAksiTabel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 6));
+        panelAksiTabel.setBackground(warnaPanelTabel);
+        btnCetakSemua    = createStyledButton("Cetak Semua", btnCetakColor, 140);
+        btnCetakKuitansi = createStyledButton("Cetak Kuitansi", btnCetakColor, 150);
+        panelAksiTabel.add(btnCetakSemua);
+        panelAksiTabel.add(btnCetakKuitansi);
+        panelTabel.add(panelAksiTabel, BorderLayout.SOUTH);
+
         panelCenter.add(panelForm);
         panelCenter.add(Box.createVerticalStrut(8));
         panelCenter.add(panelFilter);
@@ -173,7 +194,11 @@ public class PembayaranFrame extends JFrame {
         setContentPane(panelUtama);
 
         btnSimpan.addActionListener(e -> simpanPembayaran());
+        btnHapus.addActionListener(e -> hapusPembayaran());
+        btnReset.addActionListener(e -> resetForm());
         btnCetakPeriode.addActionListener(e -> cetakPeriode());
+        btnCetakSemua.addActionListener(e -> cetakSemua());
+        btnCetakKuitansi.addActionListener(e -> cetakKuitansi());
     }
 
     private JButton createStyledButton(String text, Color bg, int width) {
@@ -216,6 +241,7 @@ public class PembayaranFrame extends JFrame {
             }
         };
         tblPembayaran.setModel(tableModel);
+        tblPembayaran.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblPembayaran.getTableHeader().setBackground(warnaHeaderBar);
         tblPembayaran.getTableHeader().setForeground(warnaTeksDongker);
         tblPembayaran.getTableHeader().setFont(fontTombol);
@@ -269,7 +295,10 @@ public class PembayaranFrame extends JFrame {
     }
 
     private void simpanPembayaran() {
-        if (cmbPendaftaran.getSelectedItem() == null) return;
+        if (cmbPendaftaran.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Pilih ID Pendaftaran terlebih dahulu.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         int idPendaftaran = Integer.parseInt(cmbPendaftaran.getSelectedItem().toString().split(" - ")[0]);
 
         String sql = "INSERT INTO pembayaran (id_pendaftaran, tanggal_bayar, nominal, metode, status) VALUES (?, ?, ?, ?, ?)";
@@ -284,9 +313,51 @@ public class PembayaranFrame extends JFrame {
 
             JOptionPane.showMessageDialog(this, "Pembayaran berhasil disimpan.");
             loadTable();
+            resetForm();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan pembayaran: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan pembayaran: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void hapusPembayaran() {
+        int row = tblPembayaran.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih satu data pembayaran pada tabel yang ingin dihapus.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Object val = tblPembayaran.getValueAt(row, 0);
+        if (val == null) return;
+        int idPembayaran = Integer.parseInt(val.toString());
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Hapus data pembayaran ID " + idPembayaran + "?",
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        String sql = "DELETE FROM pembayaran WHERE id_pembayaran = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idPembayaran);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Data pembayaran berhasil dihapus.");
+            loadTable();
+            resetForm();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal menghapus pembayaran: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void resetForm() {
+        if (cmbPendaftaran.getItemCount() > 0) cmbPendaftaran.setSelectedIndex(0);
+        txtTanggalBayar.setText(LocalDate.now().toString());
+        txtNominal.setText("350000");
+        if (cmbMetode.getItemCount() > 0) cmbMetode.setSelectedIndex(0);
+        if (cmbStatus.getItemCount() > 0) cmbStatus.setSelectedIndex(0);
+        tblPembayaran.clearSelection();
     }
 
     private void cetakPeriode() {
@@ -294,7 +365,7 @@ public class PembayaranFrame extends JFrame {
         String strAkhir = txtTglAkhir.getText().trim();
 
         if (strAwal.isEmpty() || strAkhir.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Tanggal awal dan tanggal akhir wajib diisi.");
+            JOptionPane.showMessageDialog(this, "Tanggal awal dan tanggal akhir wajib diisi.", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -303,14 +374,31 @@ public class PembayaranFrame extends JFrame {
             Date tglAkhir = Date.valueOf(strAkhir);
 
             if (tglAwal.after(tglAkhir)) {
-                JOptionPane.showMessageDialog(this, "Tanggal awal tidak boleh setelah tanggal akhir.");
+                JOptionPane.showMessageDialog(this, "Tanggal awal tidak boleh setelah tanggal akhir.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
             ReportService.cetakPembayaran(tglAwal, tglAkhir);
         } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, "Format tanggal harus YYYY-MM-DD (contoh: 2026-11-01).");
+            JOptionPane.showMessageDialog(this, "Format tanggal harus YYYY-MM-DD (contoh: 2026-11-01).", "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void cetakSemua() {
+        ReportService.cetakPembayaran(Date.valueOf("1900-01-01"), Date.valueOf("2100-12-31"));
+    }
+
+    private void cetakKuitansi() {
+        int row = tblPembayaran.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih satu data pembayaran pada tabel terlebih dahulu.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Object val = tblPembayaran.getValueAt(row, 0);
+        if (val == null) return;
+        int idPembayaran = Integer.parseInt(val.toString());
+        ReportService.cetakKuitansi(idPembayaran);
     }
 
     public static void main(String[] args) {
