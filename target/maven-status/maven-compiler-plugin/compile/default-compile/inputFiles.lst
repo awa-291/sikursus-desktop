@@ -1,6 +1,7 @@
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\util\UserSeeder.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\report\ReportService.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\app\DemoKursus.java
+C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\model\Kehadiran.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\latihan\LatihanBiayaKursus.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\model\Kursus.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\view\FormPendaftaranKursus.java
@@ -13,8 +14,11 @@ C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\v
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\view\FormPeserta.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\view\KursusFrame.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\util\PasswordUtil.java
+C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\model\PendaftaranItem.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\view\KelasFrame.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\util\UserSession.java
+C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\dao\KehadiranDAO.java
+C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\view\KehadiranFrame.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\dao\UserDAO.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\dao\PesertaDAO.java
 C:\Users\ACER\Documents\NetBeansProjects\sikursus-desktop-master\src\main\java\app\DemoInheritance.java

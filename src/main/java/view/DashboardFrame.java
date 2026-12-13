@@ -12,14 +12,12 @@ import util.WindowManager;
 
 public class DashboardFrame extends JFrame {
 
-    // Component Declarations
     private JLabel lblUser;
     private JLabel lblRole;
     private JLabel lblTitle;
     private JLabel lblSubTitle;
     private JButton btnProfilSaya;
 
-    // Menu Components
     private JMenuBar menuBar;
     private JMenu menuMaster;
     private JMenu menuTransaksi;
@@ -34,6 +32,7 @@ public class DashboardFrame extends JFrame {
 
     private JMenuItem miPendaftaran;
     private JMenuItem miPembayaran;
+    private JMenuItem miKehadiran;
 
     private JMenuItem miLaporanPeserta;
     private JMenuItem miLaporanPendaftaran;
@@ -42,12 +41,10 @@ public class DashboardFrame extends JFrame {
     private JMenuItem miLogout;
     private JMenuItem miTutup;
 
-    // Popup Menu
     private JPopupMenu popupDashboard;
     private JMenuItem miTentang;
     private JMenuItem miRefresh;
 
-    // Custom Color Palette
     private static final Color COLOR_NAVY = new Color(26, 36, 66);
     private static final Color COLOR_SOFT_BLUE = new Color(224, 235, 248);
     private static final Color COLOR_LIGHT_YELLOW = new Color(254, 243, 199);
@@ -66,14 +63,12 @@ public class DashboardFrame extends JFrame {
         setSize(900, 600);
         setMinimumSize(new Dimension(800, 500));
 
-        // Fonts
         Font fontTitle = new Font("Poppins", Font.BOLD, 22);
         Font fontSubtitle = new Font("Poppins", Font.PLAIN, 12);
         Font fontLabelBold = new Font("Poppins", Font.BOLD, 13);
         Font fontLabelPlain = new Font("Poppins", Font.PLAIN, 13);
         Font fontMenu = new Font("Poppins", Font.PLAIN, 13);
 
-        // --- MENU BAR ---
         menuBar = new JMenuBar();
         menuBar.setBackground(COLOR_NAVY);
         menuBar.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
@@ -89,7 +84,6 @@ public class DashboardFrame extends JFrame {
         miKursus = new JMenuItem("Kursus");
         miKelas = new JMenuItem("Kelas");
 
-        // Load Icon Portable
         miPeserta.setIcon(loadIcon("/icons/peserta.png"));
         miInstruktur.setIcon(loadIcon("/icons/instruktur.png"));
         miKursus.setIcon(loadIcon("/icons/kursus.png"));
@@ -109,12 +103,16 @@ public class DashboardFrame extends JFrame {
         menuTransaksi = new JMenu("Transaksi");
         miPendaftaran = new JMenuItem("Pendaftaran");
         miPembayaran = new JMenuItem("Pembayaran");
+        miKehadiran = new JMenuItem("Kehadiran");
 
         miPendaftaran.addActionListener(this::miPendaftaranActionPerformed);
         miPembayaran.addActionListener(this::miPembayaranActionPerformed);
+        miKehadiran.addActionListener(this::miKehadiranActionPerformed);
 
         menuTransaksi.add(miPendaftaran);
         menuTransaksi.add(miPembayaran);
+        menuTransaksi.addSeparator();
+        menuTransaksi.add(miKehadiran);
 
         // Menu Laporan
         menuLaporan = new JMenu("Laporan");
@@ -127,7 +125,7 @@ public class DashboardFrame extends JFrame {
         menuLaporan.add(miLaporanPeserta);
         menuLaporan.add(miLaporanPendaftaran);
 
-        // Menu Akun (Profil Saya)
+        // Menu Akun
         menuAkun = new JMenu("Akun");
         miProfilSaya = new JMenuItem("Profil Saya");
         miProfilSaya.addActionListener(this::miProfilSayaActionPerformed);
@@ -152,11 +150,9 @@ public class DashboardFrame extends JFrame {
         menuBar.add(menuKeluar);
         setJMenuBar(menuBar);
 
-        // --- MAIN LAYOUT ---
         JPanel mainPanel = new JPanel(new BorderLayout());
         mainPanel.setBackground(COLOR_SOFT_BLUE);
 
-        // --- HEADER BAR (USER & ROLE INFO) ---
         JPanel headerInfoPanel = new JPanel(new BorderLayout());
         headerInfoPanel.setBackground(COLOR_WHITE);
         headerInfoPanel.setBorder(BorderFactory.createCompoundBorder(
@@ -177,7 +173,6 @@ public class DashboardFrame extends JFrame {
         titleBox.add(lblTitle);
         titleBox.add(lblSubTitle);
 
-        // User Badge + Tombol Profil Saya
         JPanel userBadgePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         userBadgePanel.setOpaque(false);
 
@@ -221,7 +216,6 @@ public class DashboardFrame extends JFrame {
         headerInfoPanel.add(titleBox, BorderLayout.WEST);
         headerInfoPanel.add(userBadgePanel, BorderLayout.EAST);
 
-        // --- CENTER DASHBOARD AREA ---
         JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.setBackground(COLOR_SOFT_BLUE);
         centerPanel.setBorder(new EmptyBorder(30, 30, 30, 30));
@@ -237,7 +231,7 @@ public class DashboardFrame extends JFrame {
         lblWelcome.setFont(new Font("Poppins", Font.BOLD, 20));
         lblWelcome.setForeground(COLOR_NAVY);
 
-        JLabel lblDesc = new JLabel("Silakan pilih menu di bagian atas untuk mengelola data master, transaksi, laporan, atau profil akun Anda.", SwingConstants.CENTER);
+        JLabel lblDesc = new JLabel("Silakan pilih menu di bagian atas untuk mengelola data master, transaksi, kehadiran, laporan, atau profil akun.", SwingConstants.CENTER);
         lblDesc.setFont(new Font("Poppins", Font.PLAIN, 13));
         lblDesc.setForeground(COLOR_TEXT_MUTED);
 
@@ -251,7 +245,6 @@ public class DashboardFrame extends JFrame {
 
         setContentPane(mainPanel);
 
-        // --- POPUP MENU ---
         popupDashboard = new JPopupMenu();
         miTentang = new JMenuItem("Tentang Aplikasi");
         miRefresh = new JMenuItem("Refresh");
@@ -265,14 +258,12 @@ public class DashboardFrame extends JFrame {
         centerPanel.setComponentPopupMenu(popupDashboard);
     }
 
-    // Load Icon Portable
     private ImageIcon loadIcon(String path) {
         if (!path.startsWith("/")) {
             path = "/" + path;
         }
         URL url = getClass().getResource(path);
         if (url == null) {
-            System.err.println("Icon tidak ditemukan: " + path);
             return null;
         }
         return new ImageIcon(url);
@@ -300,7 +291,6 @@ public class DashboardFrame extends JFrame {
         menuAkun.setEnabled(true);
     }
 
-    // --- EVENT HANDLERS ---
     private void miPesertaActionPerformed(ActionEvent evt) {
         WindowManager.open(FormPeserta.class, FormPeserta::new);
     }
@@ -323,6 +313,10 @@ public class DashboardFrame extends JFrame {
 
     private void miPembayaranActionPerformed(ActionEvent evt) {
         WindowManager.open(PembayaranFrame.class, PembayaranFrame::new);
+    }
+
+    private void miKehadiranActionPerformed(ActionEvent evt) {
+        WindowManager.open(KehadiranFrame.class, KehadiranFrame::new);
     }
 
     private void miLaporanPesertaActionPerformed(ActionEvent evt) {

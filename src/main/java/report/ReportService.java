@@ -111,4 +111,42 @@ public final class ReportService {
             JOptionPane.showMessageDialog(null, "Gagal mencetak kuitansi pembayaran: " + ex.getMessage());
         }
     }
+
+    public static void tampilkanLaporanKehadiran(String filterPeserta, String filterStatus) {
+        try (Connection conn = Database.getConnection()) {
+            Map<String, Object> params = new HashMap<>();
+            String paramPeserta = (filterPeserta == null || filterPeserta.equals("Semua Peserta"))
+                    ? "%" : filterPeserta;
+            String paramStatus = (filterStatus == null || filterStatus.equals("Semua"))
+                    ? "%" : filterStatus;
+
+            params.put("P_PESERTA", paramPeserta);
+            params.put("P_STATUS", paramStatus);
+
+            JasperPrint print;
+            try (InputStream jasperStream = ReportService.class.getResourceAsStream("/report/laporan_kehadiran.jasper")) {
+                if (jasperStream != null) {
+                    print = JasperFillManager.fillReport(jasperStream, params, conn);
+                } else {
+                    try (InputStream jrxmlStream = ReportService.class.getResourceAsStream("/report/laporan_kehadiran.jrxml")) {
+                        if (jrxmlStream == null) {
+                            throw new IllegalStateException("File laporan_kehadiran.jasper maupun laporan_kehadiran.jrxml tidak ditemukan.");
+                        }
+                        JasperReport jasperReport = JasperCompileManager.compileReport(jrxmlStream);
+                        print = JasperFillManager.fillReport(jasperReport, params, conn);
+                    }
+                }
+            }
+
+            if (print.getPages().isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Data laporan kehadiran tidak ditemukan untuk filter tersebut.");
+                return;
+            }
+
+            JasperViewer.viewReport(print, false);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Gagal mencetak laporan kehadiran: " + ex.getMessage());
+        }
+    }
 }

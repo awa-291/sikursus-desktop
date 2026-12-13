@@ -1,3 +1,4 @@
+dao\KehadiranDAO.class
 view\KursusFrame.class
 latihan\LatihanBiayaKursus.class
 dao\PesertaDAO.class
@@ -6,6 +7,7 @@ app\Main.class
 view\FormPeserta$1.class
 view\FormPendaftaranAwal$1.class
 view\DashboardFrame.class
+view\KehadiranFrame$1.class
 view\MasterPeserta.class
 util\UserSeeder.class
 view\PembayaranFrame.class
@@ -20,9 +22,11 @@ model\Orang.class
 util\PasswordUtil.class
 util\WindowManager$1.class
 view\FormPendaftaranKursus.class
+view\KehadiranFrame$3.class
 model\Kursus.class
 view\ProfilSayaFrame.class
 report\ReportService.class
+view\KehadiranFrame.class
 view\LoginFrame.class
 view\PendaftaranFrame$2.class
 view\FormPendaftaranAwal$3.class
@@ -30,9 +34,12 @@ view\KelasFrame.class
 view\MasterPeserta$2.class
 app\DemoPolymorphism.class
 config\TestDatabase.class
+model\PendaftaranItem.class
 view\FormPeserta.class
+view\KehadiranFrame$2.class
 view\FormPendaftaranAwal.class
 view\InstrukturFrame.class
+model\Kehadiran.class
 view\PendaftaranFrame$1.class
 util\UserSession.class
 util\WindowManager.class
